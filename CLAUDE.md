@@ -8,9 +8,8 @@ and proposes fixes that are rehearsed in a sandbox and pass a Safety Gate before
 
 ## How to work with me (Yash)
 
-- I am new to AI. Explain each concept in simple words **before** writing code, and say why you chose an approach.
 - Work one phase at a time, in the order of docs/plan.md. Start a phase with `/phase N`, end it with `/finish-phase N`.
-- Plan first, then build in small steps. Leave one or two small, important pieces for me to write when the phase prompt asks.
+- Plan first, then build in small steps. Skip concept explanations; just build.
 - **Show every command that changes my machine or cluster before running it.** Anything needing `sudo` I run myself.
 - Install tools from apt or the tool's official source (easy updates). No random install scripts.
 - Never add `Co-Authored-By: Claude` or any mention of Claude/Anthropic to commits or PRs. Commit only when I ask.
@@ -64,12 +63,13 @@ Three ways the agent becomes app-specific, built and measured in this order: pro
 - Interfaces: `make serve` (needs `REHEARSE_DASHBOARD_TOKEN`; alerts → incidents → Slack → memory), `dashboard/` on localhost:3001, `rehearse mcp` via `.mcp.json`. Stop `serve` during evals: it would investigate every injected fault.
 - Eval: `make eval LABEL=x ARGS=...` (ml/eval/run.py, scenarios/, Chaos Mesh 2.8.6). Python 3.12 via uv in ml/.venv.
 - Playground (`make playground`): HotelReservation in `hotel` (AIOpsLab variant, Recreate strategy), kube-prometheus-stack + Loki + Alloy in `monitoring`, k6 load 5 req/s. Faults: `make break-image|break-oom|break-scale` and `fix-*` (targets geo, mongodb-profile, user). Queries that spot each fault: docs/01-observability.md. Grafana: `make grafana` (admin / rehearse).
-- Machine: Ubuntu 26.04, 8 CPU, ~14 GiB RAM, no GPU. Details and versions: docs/context/environment.md.
-- Tools: Go 1.26 (apt), kubectl 1.37, Helm 4.3, kind 0.33 (`~/go/bin`), Docker 29, Ollama 0.40 (systemd, `127.0.0.1:11434`).
-- Models: `qwen2.5:3b` (agent, used as `rehearse-base` = num_ctx 8192, temp 0, deploy/ollama/Modelfile.base), `nomic-embed-text` (embeddings). CPU speed ≈ 12 s for a short answer.
+- Machine: MacBook, macOS 26.6, Apple Silicon, 10 cores, 16 GB (was an Ubuntu laptop up to Phase 11). Details and versions: docs/context/environment.md.
+- Tools (Homebrew): Go 1.27, kubectl 1.37, Helm 4.3, kind 0.33, Docker Desktop 29, Ollama 0.40 (`brew services`, `127.0.0.1:11434`), uv, Node 26.
+- `rehearse serve` address: `172.20.0.1:8090` on Linux (kind gateway); on macOS `127.0.0.1:8090`, Alertmanager posts to `host.docker.internal:8090` (`deploy/kube-prometheus-stack-values-macos.yaml`).
+- Models: `qwen2.5:3b` (agent, used as `rehearse-base` = num_ctx 8192, temp 0, deploy/ollama/Modelfile.base), `nomic-embed-text` (embeddings). ≈ 2 s for a short answer on the Mac GPU (was 12 s on CPU).
 - Cluster: kind `rehearse` (context `kind-rehearse`), 1 control plane + 1 worker. `make cluster` / `make delete-cluster`.
 - Go code: module `github.com/YashSejani/Rehearse` (`go 1.26`, `ignore ./reference ./dashboard`). Packages: `internal/config` (config.yaml), `internal/kube`, `internal/collector` (Status/Logs/Metrics/Changes, reaches Prometheus+Loki via the K8s API service proxy), `internal/llm` (OpenAI-compatible client), `internal/agent` (facts → triage → tool loop → validated Answer, JSONL traces in traces/), `internal/cli` (cobra; `rehearse why deploy/x`). `make build` → `bin/rehearse`, `make test`.
-- System Python is 3.14; ML/AIOpsLab need 3.11–3.12 (set up in Phase 4).
+- ML/AIOpsLab need Python 3.11–3.12: `ml/.venv` is 3.12 via uv.
 
 ## Tech stack
 

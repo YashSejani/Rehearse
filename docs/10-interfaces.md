@@ -24,7 +24,7 @@ A shell command sent through `propose_action` is blocked by the gate (test `Test
 ## 2. What we built
 
 ```
-Prometheus rules ──► Alertmanager ──webhook──► rehearse serve (laptop, 172.20.0.1:8090)
+Prometheus rules ──► Alertmanager ──webhook──► rehearse serve (laptop, 172.20.0.1:8090; macOS 127.0.0.1:8090)
   (deploy/kube-prometheus-stack-values.yaml)       │ POST /alerts → alert labels → deployment
                                                    │ investigation (agent + RAG) → incident (Postgres)
                                                    │ action → Safety Gate (proposal awaiting approval)

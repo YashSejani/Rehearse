@@ -12,6 +12,10 @@ KYVERNO_CHART_VERSION := 3.9.1
 # Commit hash; uncommitted builds get a unique suffix so Kubernetes really rolls the new image.
 GATE_TAG := $(shell git rev-parse --short HEAD)$(shell git diff --quiet HEAD -- cmd internal || echo -dev-$$(date +%s))
 
+# macOS (Docker Desktop): pods reach the host as host.docker.internal, not the kind gateway.
+UNAME_S := $(shell uname -s)
+KPS_EXTRA_VALUES := $(if $(filter Darwin,$(UNAME_S)),-f deploy/kube-prometheus-stack-values-macos.yaml)
+
 HOTEL_NS := hotel
 MON_NS   := monitoring
 
@@ -67,7 +71,7 @@ helm-repos: ## Add the Helm chart repositories (once per machine)
 monitoring: helm-repos ## Install Prometheus/Grafana/Alertmanager, Loki and Alloy into namespace monitoring
 	$(HELM) upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
 		--version $(KPS_CHART_VERSION) -n $(MON_NS) --create-namespace \
-		-f deploy/kube-prometheus-stack-values.yaml --wait --timeout 10m
+		-f deploy/kube-prometheus-stack-values.yaml $(KPS_EXTRA_VALUES) --wait --timeout 10m
 	$(HELM) upgrade --install loki grafana/loki --version $(LOKI_CHART_VERSION) -n $(MON_NS) \
 		-f deploy/loki-values.yaml --wait --timeout 10m
 	$(HELM) upgrade --install alloy grafana/alloy --version $(ALLOY_CHART_VERSION) -n $(MON_NS) \
@@ -140,7 +144,7 @@ app2: ## Phase 11: deploy the second app "shop" into namespace app2 (+ its load 
 	$(KUBECTL) apply -f deploy/app2/loadgen.yaml
 	$(KUBECTL) -n app2 wait --for=condition=Available deployment --all --timeout=300s
 
-serve: build ## Agent service on 172.20.0.1:8090 (needs REHEARSE_DASHBOARD_TOKEN; SLACK_WEBHOOK_URL optional)
+serve: build ## Agent service on 172.20.0.1:8090, or 127.0.0.1:8090 on macOS (needs REHEARSE_DASHBOARD_TOKEN; SLACK_WEBHOOK_URL optional)
 	./bin/rehearse serve
 
 eval: build ## Run the evaluation harness (RUNS=3 LABEL=baseline ONLY=a,b ARGS=--always-ask)

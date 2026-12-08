@@ -14,7 +14,7 @@ make rehearse-db gate kyverno policies
 export REHEARSE_DASHBOARD_TOKEN=demo-$(openssl rand -hex 8)
 export SLACK_WEBHOOK_URL=...          # optional
 make serve &                          # agent service (alerts → incidents)
-(cd dashboard && REHEARSE_API_URL=http://172.20.0.1:8090 npm run dev &)
+(cd dashboard && npm run dev &)
 ollama run rehearse-base "ok"         # load the model into memory (first call is slow)
 ```
 

@@ -1,5 +1,7 @@
 // Server-side proxy to the agent service: the browser never sees the token.
-const API = process.env.REHEARSE_API_URL || 'http://172.20.0.1:8090';
+// Same default as `rehearse serve`: kind gateway on Linux, loopback on macOS.
+const API = process.env.REHEARSE_API_URL ||
+  (process.platform === 'darwin' ? 'http://127.0.0.1:8090' : 'http://172.20.0.1:8090');
 const TOKEN = process.env.REHEARSE_DASHBOARD_TOKEN || '';
 
 async function forward(req, { params }) {

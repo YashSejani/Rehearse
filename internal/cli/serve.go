@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"runtime"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -106,9 +107,7 @@ func newServeCmd(f *rootFlags) *cobra.Command {
 			return err
 		},
 	}
-	// 172.20.0.1 is the kind Docker network's gateway: Alertmanager pods can reach it, the
-	// outside world cannot. Ollama stays on 127.0.0.1.
-	cmd.Flags().StringVar(&listen, "listen", "172.20.0.1:8090", "listen address")
+	cmd.Flags().StringVar(&listen, "listen", defaultListen(runtime.GOOS), "listen address")
 	cmd.Flags().StringVar(&dashboard, "dashboard-url", "http://localhost:3001", "link put into Slack messages")
 	return cmd
 }
@@ -150,4 +149,15 @@ func newMCPCmd(f *rootFlags) *cobra.Command {
 			return mcpserver.New(b).Run(ctx, &mcp.StdioTransport{})
 		},
 	}
+}
+
+// defaultListen picks an address that Alertmanager pods inside kind can reach but the outside
+// world cannot. On Linux that is the kind Docker network's gateway, 172.20.0.1. On macOS,
+// Docker Desktop runs containers in a VM: pods reach the host as host.docker.internal, which
+// Docker Desktop forwards to the host's loopback, so 127.0.0.1 is enough.
+func defaultListen(goos string) string {
+	if goos == "darwin" {
+		return "127.0.0.1:8090"
+	}
+	return "172.20.0.1:8090"
 }

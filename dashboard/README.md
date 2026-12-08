@@ -6,6 +6,6 @@ the Safety Gate. The shared token stays on the server side (`app/api/[...path]/r
 
 ```bash
 cd dashboard && npm ci
-REHEARSE_API_URL=http://172.20.0.1:8090 REHEARSE_DASHBOARD_TOKEN=<same as rehearse serve> npm run dev
+REHEARSE_DASHBOARD_TOKEN=<same as rehearse serve> npm run dev
 # open http://localhost:3001
 ```

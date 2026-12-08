@@ -14,4 +14,3 @@ paths:
 - Never leak test data into training: split by whole fault type, and keep AIOpsLab problems used in Phase 11 out of training.
 - Data, model files, traces and results go to git-ignored folders (`ml/**/data/`, `ml/**/outputs/`, `traces/`). Commit code and small summary tables only.
 - Long runs must be resumable and show progress. Any script that breaks the cluster must clean up in `finally` / signal handlers.
-- Explain ML terms (loss, overfitting, LoRA rank, learning rate) in plain words in notebook markdown cells.

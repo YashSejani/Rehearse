@@ -14,7 +14,7 @@ disable-model-invocation: true
 - If anything fails, stop and fix it (or ask) before continuing.
 
 ## 2. Write the phase doc
-- `docs/NN-<topic>.md` (NN = two-digit phase number) exists and explains, in simple words: the idea learned, what we built and why, how to run it, the results (tables for eval phases), and problems we hit.
+- `docs/NN-<topic>.md` (NN = two-digit phase number) exists and covers: what we built and why, how to run it, the results (tables for eval phases), and problems we hit.
 
 ## 3. Update the project memory
 - `docs/plan.md`: tick the phase's **Done when** boxes and add `· DONE <date>` to its heading.
@@ -29,4 +29,4 @@ disable-model-invocation: true
 - Commit and push only after Yash says yes.
 
 ## 5. Next step
-- Suggest `/quiz $ARGUMENTS`, then `/clear` and `/phase <next>`.
+- Suggest `/clear` and `/phase <next>`.

@@ -1,0 +1,11 @@
+# Extra values for macOS (Docker Desktop), added by `make monitoring` when `uname -s` is Darwin.
+# Pods reach the host as host.docker.internal; `rehearse serve` listens on 127.0.0.1:8090 there.
+# Helm replaces lists instead of merging them, so the whole receivers list is repeated.
+alertmanager:
+  config:
+    receivers:
+      - name: "null"
+      - name: rehearse
+        webhook_configs:
+          - url: http://host.docker.internal:8090/alerts
+            send_resolved: true

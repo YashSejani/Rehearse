@@ -1,6 +1,6 @@
 ---
 name: phase
-description: Start a Rehearse build phase from docs/plan.md (reads context, checks prerequisites, explains the idea, plans, then builds). Use when Yash types /phase N.
+description: Start a Rehearse build phase from docs/plan.md (reads context, checks prerequisites, plans, then builds). Use when Yash types /phase N.
 argument-hint: "<phase number 0-11>"
 disable-model-invocation: true
 ---
@@ -21,9 +21,8 @@ Follow these steps in order. Do not skip ahead to building.
 - `ollama list` shows the models the phase needs.
 - `git status` is clean, or tell Yash what is uncommitted.
 
-## 3. Teach before building
-- Explain the phase's **Idea to learn** in simple words with a tiny example from this project (Yash is new to AI).
-- Summarise the **Watch out** items and any open decisions. For each open decision give your recommendation and ask Yash to choose (use AskUserQuestion when there are real options).
+## 3. Open decisions
+- Note the **Watch out** items. For each open decision give your recommendation and ask Yash to choose (use AskUserQuestion when there are real options).
 
 ## 4. Plan
 - Present a short step-by-step plan: files to create, commands to run (marking which change the cluster or machine), and how each **Done when** check will be verified.
@@ -32,7 +31,6 @@ Follow these steps in order. Do not skip ahead to building.
 ## 5. Build
 - Follow the phase's **Starting prompt** as the specification, plus `.claude/rules/`.
 - Small steps; show every install or cluster-changing command before running it; sudo commands are for Yash to run.
-- Leave one or two small, important pieces for Yash to write when the phase prompt asks, and say which.
 - Record every new decision in `docs/context/decisions.md` as you make it.
 
 When the build is complete, tell Yash to run `/finish-phase $ARGUMENTS`.

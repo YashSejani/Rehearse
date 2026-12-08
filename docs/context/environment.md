@@ -1,6 +1,34 @@
 # Environment: the machine and tools Rehearse runs on
 
-Verified on 2026-11-04. Update this file when a tool is upgraded or added.
+Update this file when a tool is upgraded or added.
+
+## Current machine: MacBook (set up 2026-12-09)
+
+| | |
+|---|---|
+| OS | macOS 26.6, Apple Silicon (arm64) |
+| CPU / RAM | 10 cores, 16 GB unified memory. Ollama uses the GPU (Metal): a short JSON answer takes ~2 s. |
+| Docker | Docker Desktop (client 29.10). Give it ~9 GB in Settings → Resources for kind + app + monitoring. |
+| Shell | zsh |
+
+| Tool | Version | Source (how to update) |
+|---|---|---|
+| Go | 1.27.4 | Homebrew `go` (`brew upgrade`). Builds the `go 1.26` module unchanged. |
+| kubectl | 1.37.3 | Homebrew `kubernetes-cli`, in `/opt/homebrew/bin` (ahead of Docker Desktop's 1.36 in `/usr/local/bin`) |
+| Helm | 4.3.3 | Homebrew `helm` |
+| kind | 0.33.0 | Homebrew `kind` |
+| Ollama | 0.40.21 | Homebrew `ollama`, run as `brew services start ollama`, API on `http://127.0.0.1:11434` |
+| uv / Python | 0.13.13 / 3.12.16 | Homebrew `uv`; `ml/.venv` from `uv python install 3.12 && uv sync` |
+| Node.js | 26.14 | Homebrew `node`, for the dashboard |
+
+All images used (HotelReservation digest, mongo 4.4.6, consul, memcached, jaeger) have arm64 builds.
+
+**Mac difference:** on Linux `rehearse serve` listens on the kind network gateway `172.20.0.1:8090`.
+On macOS it defaults to `127.0.0.1:8090` (`defaultListen` in `internal/cli/serve.go`), Alertmanager
+posts to `http://host.docker.internal:8090/alerts` (`deploy/kube-prometheus-stack-values-macos.yaml`,
+added by `make monitoring` on Darwin), and the dashboard proxy defaults to `127.0.0.1:8090`.
+
+The sections below describe the Ubuntu laptop used for Phases 0–11 (verified 2026-11-04).
 
 ## Machine
 
