@@ -28,3 +28,9 @@ reference/
 traces/
 ml/**/results*.csv
 ml/eval/results/
+
+# macOS Finder files
+.DS_Store
+
+# Demo recordings (too large for git)
+*.mp4
